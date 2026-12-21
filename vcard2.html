@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; connect-src 'self' https: http:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';"
+  />
+  <title>Digital Visiting Card &amp; vCard Studio</title>
+  <meta
+    name="description"
+    content="Accessible, secure digital visiting card and vCard studio supporting vCard 2.1, 3.0, and 4.0 imports, multiple card templates, QR codes for sharing and VCF download, and PNG/SVG export."
+  />
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM TOKENS & MOTION CURVES (P2 & P3)
+       ===================================================================== */
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --accent: #1e3a8a;
+      --accent-hover: #172554;
+      --accent-ink: #ffffff;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --focus-ring: #2563eb;
+
+      --radius-card: 16px;
+      --radius-panel: 14px;
+      --radius-control: 9px;
+      --radius-badge: 999px;
+
+      --shadow-card: 0 22px 48px -16px rgba(15, 23, 42, 0.24);
+      --shadow-elevated: 0 12px 28px -10px rgba(15, 23, 42, 0.14);
+      --shadow-subtle: 0 1px 3px rgba(15, 23, 42, 0.06);
+
+      --motion-fast: 140ms;
+      --motion-base: 260ms;
+      --motion-flip: 520ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #f8fafc 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Consistent Keyboard Focus Visibility (P2 Accessibility) */
+    :is(a, button, select, input, textarea, [tabindex]):focus-visible {
+      outline: 2.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       TOP NAVIGATION & MICRO-INTERACTIONS (P2 & P3)
+       ===================================================================== */
+    .toolbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .toolbar-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select,
+    button,
+    .file-btn {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      min-height: 36px;
+      padding: 7px 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition:
+        transform var(--motion-fast) var(--ease-spring),
+        background-color var(--motion-fast) var(--ease-out),
+        border-color var(--motion-fast) var(--ease-out),
+        box-shadow var(--motion-fast) var(--ease-out);
+    }
+
+    button:hover,
+    .file-btn:hover,
+    select:hover {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+
+    button:active,
+    .file-btn:active {
+      transform: scale(0.97);
+    }
+
+    button.primary,
+    .file-btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover,
+    .file-btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    input[type="file"].hidden-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       STATUS STRIP & VIEW MODE TOGGLE
+       ===================================================================== */
+    .status-strip {
+      max-width: 1040px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 0 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-badge);
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .status-strip.error .status-pill {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      font-weight: 600;
+    }
+
+    .status-strip.success .status-pill {
+      color: var(--success);
+      background: var(--success-bg);
+      border-color: #a7f3d0;
+    }
+
+    /* =====================================================================
+       MAIN STAGE & LANDSCAPE VISITING CARD (1.75 / 1)
+       ===================================================================== */
+    .stage {
+      max-width: 1040px;
+      width: 100%;
+      margin: 14px auto 40px;
+      padding: 0 18px;
+      display: grid;
+      gap: 24px;
+      justify-items: center;
+    }
+
+    .card-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .card-frame {
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 1.75 / 1;
+      position: relative;
+      perspective: 1200px;
+      transition: transform var(--motion-base) var(--ease-out);
+    }
+
+    .card-frame:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 540px) {
+      .card-frame {
+        aspect-ratio: 1.55 / 1;
+      }
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform var(--motion-flip) var(--ease-out);
+    }
+
+    .card-frame.is-back .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      background: var(--vc-bg, #ffffff);
+      color: var(--vc-fg, #0f172a);
+      --vc-accent: #1e3a8a;
+      --vc-muted: rgba(15, 23, 42, 0.65);
+      --vc-rule: rgba(15, 23, 42, 0.12);
+      border: 1px solid var(--vc-rule);
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity var(--motion-base) var(--ease-out);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Reduced Motion Accessibility (P2) */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .card-frame,
+      .card-frame:hover,
+      .card-inner,
+      .card-frame.is-back .card-inner,
+      .card-face,
+      .card-back {
+        transform: none !important;
+        perspective: none;
+        transform-style: flat;
+      }
+
+      .card-face.card-front {
+        opacity: 1;
+        z-index: 2;
+      }
+
+      .card-face.card-back {
+        opacity: 0;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .card-frame.is-back .card-face.card-front {
+        opacity: 0;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .card-frame.is-back .card-face.card-back {
+        opacity: 1;
+        z-index: 2;
+        pointer-events: auto;
+      }
+    }
+
+    /* Front Card Layout */
+    .vc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .vc-brand-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--vc-accent);
+    }
+
+    .vc-identity {
+      margin-top: 6px;
+    }
+
+    .vc-name {
+      margin: 0;
+      font-size: clamp(1.15rem, 3vw, 1.58rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .vc-title {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--vc-muted);
+      font-weight: 500;
+    }
+
+    .vc-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--vc-accent);
+      background: rgba(148, 163, 184, 0.16);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--vc-accent);
+      flex-shrink: 0;
+    }
+
+    .vc-front-footer {
+      border-top: 1px solid var(--vc-rule);
+      padding-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 14px;
+      font-size: 0.74rem;
+      color: var(--vc-muted);
+    }
+
+    .vc-front-footer a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .vc-front-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Back Card Layout */
+    .vc-back-grid {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .vc-back-info {
+      display: grid;
+      gap: 4px;
+      font-size: 0.76rem;
+      min-width: 0;
+    }
+
+    .vc-back-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--vc-accent);
+    }
+
+    .vc-back-line {
+      color: var(--vc-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vc-socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .vc-social-chip {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-badge);
+      border: 1px solid var(--vc-rule);
+      color: var(--vc-fg);
+      text-decoration: none;
+      background: rgba(128, 128, 128, 0.07);
+    }
+
+    .vc-social-chip:hover {
+      border-color: var(--vc-accent);
+      color: var(--vc-accent);
+    }
+
+    .vc-back-qr-pair {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .vc-back-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .vc-back-qr-pair {
+        justify-content: center;
+      }
+    }
+
+    .mini-qr-slot {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 5px;
+      text-align: center;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+    }
+
+    .mini-qr-slot canvas,
+    .mini-qr-slot svg {
+      width: 58px !important;
+      height: 58px !important;
+      display: block;
+    }
+
+    .mini-qr-caption {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 2px;
+      color: #334155;
+    }
+
+    /* Card Templates (8 Distinct Themes) */
+    .theme-classic {
+      --vc-bg: #ffffff;
+      --vc-fg: #0f172a;
+      --vc-accent: #1e3a8a;
+      --vc-muted: #475569;
+      --vc-rule: #e2e8f0;
+    }
+
+    .theme-minimal {
+      --vc-bg: #ffffff;
+      --vc-fg: #111827;
+      --vc-accent: #111827;
+      --vc-muted: #6b7280;
+      --vc-rule: #f1f5f9;
+    }
+
+    .theme-corporate {
+      --vc-bg: linear-gradient(120deg, #f8fafc 0%, #eef2ff 100%);
+      --vc-fg: #0f172a;
+      --vc-accent: #1d4ed8;
+      --vc-muted: #475569;
+      --vc-rule: rgba(30, 64, 175, 0.15);
+    }
+
+    .theme-creative {
+      --vc-bg: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      --vc-fg: #1c1917;
+      --vc-accent: #c2410c;
+      --vc-muted: #57534e;
+      --vc-rule: rgba(194, 65, 12, 0.18);
+    }
+
+    .theme-glass {
+      --vc-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(224, 242, 254, 0.78));
+      --vc-fg: #0f172a;
+      --vc-accent: #0284c7;
+      --vc-muted: #334155;
+      --vc-rule: rgba(2, 132, 199, 0.2);
+    }
+
+    .theme-obsidian {
+      --vc-bg: #0b0f19;
+      --vc-fg: #f8fafc;
+      --vc-accent: #38bdf8;
+      --vc-muted: #94a3b8;
+      --vc-rule: rgba(255, 255, 255, 0.14);
+    }
+
+    .theme-gold {
+      --vc-bg: linear-gradient(135deg, #141210 0%, #272118 100%);
+      --vc-fg: #fafaf9;
+      --vc-accent: #eab308;
+      --vc-muted: #d6d3d1;
+      --vc-rule: rgba(234, 179, 8, 0.25);
+    }
+
+    .theme-developer {
+      --vc-bg: #090d16;
+      --vc-fg: #e2e8f0;
+      --vc-accent: #22c55e;
+      --vc-muted: #94a3b8;
+      --vc-rule: rgba(34, 197, 94, 0.25);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* =====================================================================
+       ACTIONS & DUAL QR CODES PANEL (P1, P2 & P3)
+       ===================================================================== */
+    .below-card-panel {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .qr-tile {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-panel);
+      padding: 18px;
+      box-shadow: var(--shadow-subtle);
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .qr-tile h2 {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .qr-holder {
+      width: 142px;
+      height: 142px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px;
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-holder canvas,
+    .qr-holder svg {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .qr-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .qr-export-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* =====================================================================
+       OPTIONAL QUICK EDITOR & SAVED CARDS DRAWER (EXPLICIT SAVE)
+       ===================================================================== */
+    .editor-drawer {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-panel);
+      padding: 20px;
+      box-shadow: var(--shadow-elevated);
+      display: none;
+      gap: 16px;
+    }
+
+    .editor-drawer.open {
+      display: grid;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 0.86rem;
+      padding: 8px 10px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .field textarea {
+      min-height: 64px;
+      resize: vertical;
+    }
+
+    .drawer-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .saved-cards-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar" role="banner">
+    <div class="brand-cluster">
+      <span class="brand-mark" aria-hidden="true">VC</span>
+      <h1 class="toolbar-title">Visiting Card</h1>
+    </div>
+
+    <nav class="toolbar-actions" aria-label="Card actions and template selection">
+      <label for="templateSelect" class="sr-only">Visiting card template</label>
+      <select id="templateSelect" aria-label="Visiting card template">
+        <option value="theme-classic">Classic</option>
+        <option value="theme-minimal">Minimal</option>
+        <option value="theme-corporate">Corporate</option>
+        <option value="theme-creative">Creative</option>
+        <option value="theme-glass">Modern Glass</option>
+        <option value="theme-obsidian">Obsidian Dark</option>
+        <option value="theme-gold">Luxury Gold</option>
+        <option value="theme-developer">Developer</option>
+      </select>
+
+      <select id="contactPicker" aria-label="Select contact from imported VCF file" style="display:none;"></select>
+
+      <label class="file-btn" for="vcfFile">Import .VCF</label>
+      <input type="file" id="vcfFile" class="hidden-file" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" />
+
+      <button type="button" id="toggleEditorBtn" aria-expanded="false" aria-controls="editorDrawer">Edit &amp; Save</button>
+      <button type="button" id="downloadVcfBtn" class="primary">Download .VCF</button>
+    </nav>
+  </header>
+
+  <div id="statusStrip" class="status-strip" role="status" aria-live="polite">
+    <span id="statusText" class="status-pill">Ready — import any vCard (2.1, 3.0, 4.0) file, flip card, or scan QR codes.</span>
+  </div>
+
+  <main class="stage" id="mainStage">
+    <div class="card-controls-row" role="group" aria-label="Card side toggle">
+      <button type="button" id="showFrontBtn" class="seg-btn active" aria-pressed="true">Front</button>
+      <button type="button" id="showBackBtn" class="seg-btn" aria-pressed="false">Back</button>
+    </div>
+
+    <div id="cardFrame" class="card-frame theme-classic">
+      <div class="card-inner">
+        <!-- FRONT FACE -->
+        <section class="card-face card-front" aria-label="Visiting card front">
+          <div class="vc-top">
+            <div>
+              <div id="frontCompany" class="vc-brand-tag">NORTHSTAR STUDIO</div>
+              <div class="vc-identity">
+                <h2 id="frontName" class="vc-name">Nischal Shrestha</h2>
+                <p id="frontTitle" class="vc-title">Founding Product Architect</p>
+              </div>
+            </div>
+            <div id="frontAvatar" class="vc-avatar" aria-hidden="true">NS</div>
+          </div>
+
+          <div class="vc-front-footer">
+            <a id="frontPhone" href="tel:+9779800000000">+977 980-0000000</a>
+            <a id="frontEmail" href="mailto:nischal@example.com">nischal@example.com</a>
+            <a id="frontWeb" href="https://example.com" target="_blank" rel="noopener noreferrer">example.com</a>
+          </div>
+        </section>
+
+        <!-- BACK FACE -->
+        <section class="card-face card-back" aria-label="Visiting card back">
+          <div class="vc-back-grid">
+            <div class="vc-back-info">
+              <div id="backName" class="vc-back-name">Nischal Shrestha</div>
+              <div id="backCompany" class="vc-back-line">Northstar Studio</div>
+              <div id="backAddress" class="vc-back-line">Lazimpat, Kathmandu, Nepal</div>
+              <div id="backBio" class="vc-back-line">Clean software, tactile interfaces, and resilient web systems.</div>
+              <div id="backSocials" class="vc-socials"></div>
+            </div>
+
+            <div class="vc-back-qr-pair">
+              <div class="mini-qr-slot">
+                <div id="miniShareQr"></div>
+                <div class="mini-qr-caption">Share</div>
+              </div>
+              <div class="mini-qr-slot">
+                <div id="miniVcfQr"></div>
+                <div class="mini-qr-caption">.VCF</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS & DUAL QR CODES -->
+    <section class="below-card-panel" aria-label="Quick contact actions and QR codes">
+      <div class="quick-actions">
+        <a id="actCall" class="file-btn" href="#">Call</a>
+        <a id="actEmail" class="file-btn" href="#">Email</a>
+        <a id="actWeb" class="file-btn" href="#" target="_blank" rel="noopener noreferrer">Website</a>
+        <button type="button" id="actCopyShare">Copy Share Link</button>
+      </div>
+
+      <div class="qr-grid">
+        <article class="qr-tile" aria-label="Share vCard QR code">
+          <h2>1. Share vCard QR</h2>
+          <div id="shareQr" class="qr-holder"></div>
+          <div id="shareQrUrl" class="qr-hint"></div>
+          <div class="qr-export-row">
+            <button type="button" id="shareQrPngBtn">Download PNG</button>
+            <button type="button" id="shareQrSvgBtn">Download SVG</button>
+          </div>
+        </article>
+
+        <article class="qr-tile" aria-label="Download VCF file QR code">
+          <h2>2. Download .VCF QR</h2>
+          <div id="vcfQr" class="qr-holder"></div>
+          <div id="vcfQrHint" class="qr-hint">Scan to save vCard 3.0 contact</div>
+          <div class="qr-export-row">
+            <button type="button" id="vcfQrPngBtn">Download PNG</button>
+            <button type="button" id="vcfQrSvgBtn">Download SVG</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- OPTIONAL CARD EDITOR & EXPLICIT SAVE DRAWER -->
+    <section id="editorDrawer" class="editor-drawer" aria-label="Edit card and save locally">
+      <div class="form-grid">
+        <div class="field">
+          <label for="editFullName">Full Name</label>
+          <input id="editFullName" type="text" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="editTitle">Title / Role</label>
+          <input id="editTitle" type="text" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="editOrg">Company / Studio</label>
+          <input id="editOrg" type="text" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="editPhone">Phone</label>
+          <input id="editPhone" type="tel" maxlength="60" />
+        </div>
+        <div class="field">
+          <label for="editEmail">Email</label>
+          <input id="editEmail" type="email" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="editWebsite">Website (https://...)</label>
+          <input id="editWebsite" type="url" maxlength="200" />
+        </div>
+        <div class="field">
+          <label for="editAddress">Address</label>
+          <input id="editAddress" type="text" maxlength="200" />
+        </div>
+        <div class="field">
+          <label for="editSocialUrl">Social Profile URL (https://...)</label>
+          <input id="editSocialUrl" type="url" maxlength="200" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="editBio">Short Bio / Note</label>
+        <textarea id="editBio" maxlength="320"></textarea>
+      </div>
+      <div class="drawer-footer">
+        <div id="savedCardsBar" class="saved-cards-bar" aria-label="Saved cards"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="previewDraftBtn">Preview Changes</button>
+          <button type="button" id="saveCardBtn" class="primary">Save Card</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"
+    crossorigin="anonymous"
+    defer
+  ></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const DEFAULT_CARD = {
+        id: "default-card",
+        versionDetected: "3.0",
+        fullName: "Nischal Shrestha",
+        firstName: "Nischal",
+        lastName: "Shrestha",
+        title: "Founding Product Architect",
+        org: "Northstar Studio",
+        bio: "Clean software, tactile interfaces, and resilient web systems.",
+        phones: ["+977 980-0000000"],
+        emails: ["nischal@example.com"],
+        website: "https://example.com",
+        address: "Lazimpat, Kathmandu, Nepal",
+        socials: [],
+        photo: ""
+      };
+
+      let activeCard = structuredClone(DEFAULT_CARD);
+      let importedCards = [];
+      let savedCardsCache = [];
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        templateSelect: $("templateSelect"),
+        contactPicker: $("contactPicker"),
+        vcfFile: $("vcfFile"),
+        downloadVcfBtn: $("downloadVcfBtn"),
+        toggleEditorBtn: $("toggleEditorBtn"),
+        editorDrawer: $("editorDrawer"),
+        statusStrip: $("statusStrip"),
+        statusText: $("statusText"),
+        showFrontBtn: $("showFrontBtn"),
+        showBackBtn: $("showBackBtn"),
+        cardFrame: $("cardFrame"),
+        frontCompany: $("frontCompany"),
+        frontName: $("frontName"),
+        frontTitle: $("frontTitle"),
+        frontAvatar: $("frontAvatar"),
+        frontPhone: $("frontPhone"),
+        frontEmail: $("frontEmail"),
+        frontWeb: $("frontWeb"),
+        backName: $("backName"),
+        backCompany: $("backCompany"),
+        backAddress: $("backAddress"),
+        backBio: $("backBio"),
+        backSocials: $("backSocials"),
+        miniShareQr: $("miniShareQr"),
+        miniVcfQr: $("miniVcfQr"),
+        shareQr: $("shareQr"),
+        shareQrUrl: $("shareQrUrl"),
+        vcfQr: $("vcfQr"),
+        vcfQrHint: $("vcfQrHint"),
+        shareQrPngBtn: $("shareQrPngBtn"),
+        shareQrSvgBtn: $("shareQrSvgBtn"),
+        vcfQrPngBtn: $("vcfQrPngBtn"),
+        vcfQrSvgBtn: $("vcfQrSvgBtn"),
+        actCall: $("actCall"),
+        actEmail: $("actEmail"),
+        actWeb: $("actWeb"),
+        actCopyShare: $("actCopyShare"),
+        editFullName: $("editFullName"),
+        editTitle: $("editTitle"),
+        editOrg: $("editOrg"),
+        editPhone: $("editPhone"),
+        editEmail: $("editEmail"),
+        editWebsite: $("editWebsite"),
+        editAddress: $("editAddress"),
+        editSocialUrl: $("editSocialUrl"),
+        editBio: $("editBio"),
+        previewDraftBtn: $("previewDraftBtn"),
+        saveCardBtn: $("saveCardBtn"),
+        savedCardsBar: $("savedCardsBar")
+      };
+
+      function setStatus(msg, tone = "normal") {
+        els.statusText.textContent = msg;
+        els.statusStrip.classList.remove("error", "success");
+        if (tone === "error") els.statusStrip.classList.add("error");
+        if (tone === "success") els.statusStrip.classList.add("success");
+      }
+
+      /* ===================================================================
+         SECURITY VALIDATORS & UTF-8 BASE64 HELPERS (P0 & P1)
+         =================================================================== */
+      function isSafeUrl(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== "string") return false;
+        const trimmed = rawUrl.trim();
+        if (!trimmed || /^(javascript|data|vbscript|file|blob|tel|mailto):/i.test(trimmed)) {
+          return false;
+        }
+        try {
+          const parsed = new URL(trimmed, window.location.origin);
+          return parsed.protocol === "https:" || parsed.protocol === "http:";
+        } catch {
+          return false;
+        }
+      }
+
+      function sanitizePhoneHref(rawPhone) {
+        if (!rawPhone || typeof rawPhone !== "string") return "";
+        const cleaned = rawPhone.replace(/[^\d+]/g, "");
+        return cleaned.length >= 3 ? `tel:${cleaned}` : "";
+      }
+
+      function sanitizeEmailHref(rawEmail) {
+        if (!rawEmail || typeof rawEmail !== "string") return "";
+        const trimmed = rawEmail.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) return "";
+        return `mailto:${encodeURIComponent(trimmed)}`;
+      }
+
+      function isSafePhoto(src) {
+        if (!src || typeof src !== "string") return false;
+        const trimmed = src.trim();
+        if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+          return trimmed.length <= 1_500_000;
+        }
+        return isSafeUrl(trimmed);
+      }
+
+      function stripControlChars(str = "") {
+        return String(str).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+      }
+
+      function encodeBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(String(str));
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function decodeBase64Utf8(b64Str) {
+        const clean = String(b64Str).trim();
+        if (!/^[A-Za-z0-9+/=_-]+$/.test(clean)) {
+          throw new Error("Invalid base64 characters");
+        }
+        const normalized = clean.replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(normalized);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      }
+
+      function normalizeCardSchema(rawObj) {
+        if (!rawObj || typeof rawObj !== "object" || Array.isArray(rawObj)) {
+          return null;
+        }
+        const fullName = stripControlChars(typeof rawObj.fullName === "string" ? rawObj.fullName : "").trim().slice(0, 120);
+        if (!fullName) return null;
+
+        const phones = Array.isArray(rawObj.phones)
+          ? rawObj.phones.map((p) => stripControlChars(String(p || "")).trim().slice(0, 60)).filter(Boolean).slice(0, 5)
+          : [];
+        const emails = Array.isArray(rawObj.emails)
+          ? rawObj.emails.map((e) => stripControlChars(String(e || "")).trim().slice(0, 120)).filter(Boolean).slice(0, 5)
+          : [];
+        const socials = Array.isArray(rawObj.socials)
+          ? rawObj.socials
+              .map((s) => (typeof s === "string" ? s : s && s.url))
+              .filter((u) => typeof u === "string" && isSafeUrl(u))
+              .slice(0, 5)
+          : [];
+
+        return {
+          id: typeof rawObj.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(rawObj.id)
+            ? rawObj.id
+            : `card-${Date.now().toString(36)}`,
+          versionDetected: typeof rawObj.versionDetected === "string"
+            ? stripControlChars(rawObj.versionDetected).slice(0, 12)
+            : "3.0",
+          fullName,
+          firstName: stripControlChars(String(rawObj.firstName || "")).trim().slice(0, 60),
+          lastName: stripControlChars(String(rawObj.lastName || "")).trim().slice(0, 60),
+          title: stripControlChars(String(rawObj.title || "")).trim().slice(0, 120),
+          org: stripControlChars(String(rawObj.org || "")).trim().slice(0, 120),
+          bio: stripControlChars(String(rawObj.bio || "")).trim().slice(0, 320),
+          phones,
+          emails,
+          website: typeof rawObj.website === "string" && isSafeUrl(rawObj.website) ? rawObj.website.trim().slice(0, 200) : "",
+          address: stripControlChars(String(rawObj.address || "")).trim().slice(0, 200),
+          socials,
+          photo: typeof rawObj.photo === "string" && isSafePhoto(rawObj.photo) ? rawObj.photo.trim() : ""
+        };
+      }
+
+      /* ===================================================================
+         UNIVERSAL VCARD 2.1 / 3.0 / 4.0 PARSER & 3.0 EXPORTER (P0 & P1)
+         =================================================================== */
+      function normalizeCharset(rawCharset = "utf-8") {
+        const clean = String(rawCharset).replace(/^["']|["']$/g, "").trim().toLowerCase();
+        if (clean === "utf8" || clean === "utf-8") return "utf-8";
+        if (clean === "latin1" || clean === "iso-8859-1" || clean === "iso_8859-1") return "windows-1252";
+        return clean || "utf-8";
+      }
+
+      function decodeQuotedPrintable(input, charset = "utf-8") {
+        const withoutSoftBreaks = String(input).replace(/=\r?\n/g, "");
+        const bytes = [];
+        const encoder = new TextEncoder();
+
+        for (let i = 0; i < withoutSoftBreaks.length; i++) {
+          const ch = withoutSoftBreaks[i];
+          if (ch === "=" && /^[0-9A-Fa-f]{2}$/.test(withoutSoftBreaks.slice(i + 1, i + 3))) {
+            bytes.push(parseInt(withoutSoftBreaks.slice(i + 1, i + 3), 16));
+            i += 2;
+          } else {
+            for (const b of encoder.encode(ch)) bytes.push(b);
+          }
+        }
+
+        try {
+          return new TextDecoder(normalizeCharset(charset), { fatal: false }).decode(new Uint8Array(bytes));
+        } catch {
+          return new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(bytes));
+        }
+      }
+
+      function unescapeText(val = "", version = "3.0") {
+        let out = String(val)
+          .replace(/\\r\\n/gi, "\n")
+          .replace(/\\n/gi, "\n")
+          .replace(/\\,/g, ",")
+          .replace(/\\;/g, ";")
+          .replace(/\\\\/g, "\\");
+        if (version === "4.0") {
+          out = out.replace(/\\"/g, '"');
+        }
+        return stripControlChars(out);
+      }
+
+      function cleanPhoneValue(raw = "") {
+        return raw.replace(/^tel:/i, "").trim();
+      }
+
+      function parseAllVcfVersions(rawText) {
+        const text = String(rawText).replace(/^\uFEFF/, "");
+        const rawLines = text.split(/\r\n|\r|\n/);
+
+        const blocks = [];
+        let currentBlock = [];
+        let inCard = false;
+
+        for (const line of rawLines) {
+          if (/^BEGIN:VCARD\s*$/i.test(line.trim())) {
+            if (inCard && currentBlock.length) blocks.push(currentBlock);
+            currentBlock = [line];
+            inCard = true;
+          } else if (/^END:VCARD\s*$/i.test(line.trim())) {
+            if (inCard) {
+              currentBlock.push(line);
+              blocks.push(currentBlock);
+              currentBlock = [];
+              inCard = false;
+            }
+          } else if (inCard) {
+            currentBlock.push(line);
+          }
+        }
+        if (inCard && currentBlock.length) {
+          blocks.push(currentBlock);
+        }
+
+        return blocks.slice(0, 50).map((b) => parseSingleVcfBlock(b)).filter(Boolean);
+      }
+
+      function parseSingleVcfBlock(blockLines) {
+        let version = "2.1";
+        for (const l of blockLines) {
+          const m = l.match(/^VERSION\s*(?:;[^:]*)?:\s*([0-9.]+)/i);
+          if (m) {
+            version = m[1].trim();
+            break;
+          }
+        }
+
+        const isQP = (l) => /ENCODING\s*=\s*QUOTED-PRINTABLE/i.test(l);
+        const isBase64Prop = (l) => /ENCODING\s*=\s*(BASE64|B)\b/i.test(l);
+
+        const logicalLines = [];
+        for (let i = 0; i < blockLines.length; i++) {
+          const line = blockLines[i];
+          if (/^BEGIN:VCARD$/i.test(line.trim()) || /^END:VCARD$/i.test(line.trim()) || /^VERSION\b/i.test(line.trim())) {
+            continue;
+          }
+
+          const prevIdx = logicalLines.length - 1;
+          const isFoldContinuation = /^[ \t]/.test(line) && prevIdx >= 0;
+          const prevIsQP = prevIdx >= 0 && isQP(logicalLines[prevIdx]);
+          const prevEndedWithSoftBreak = prevIdx >= 0 && /=\s*$/.test(logicalLines[prevIdx]);
+
+          if (isFoldContinuation) {
+            logicalLines[prevIdx] += line.slice(1);
+          } else if (prevIsQP && prevEndedWithSoftBreak) {
+            logicalLines[prevIdx] += "\n" + line;
+          } else if (prevIdx >= 0 && isBase64Prop(logicalLines[prevIdx]) && line.trim() !== "" && !/^[A-Za-z0-9-]+(?:[;:])/.test(line)) {
+            logicalLines[prevIdx] += line.trim();
+          } else if (line.trim() !== "") {
+            logicalLines.push(line);
+          }
+        }
+
+        const card = {
+          id: `vcf-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          versionDetected: version,
+          fullName: "",
+          firstName: "",
+          lastName: "",
+          title: "",
+          org: "",
+          bio: "",
+          phones: [],
+          emails: [],
+          website: "",
+          address: "",
+          socials: [],
+          photo: ""
+        };
+
+        for (const logicalLine of logicalLines) {
+          const colonIdx = logicalLine.indexOf(":");
+          if (colonIdx === -1) continue;
+
+          const left = logicalLine.slice(0, colonIdx);
+          const rawVal = logicalLine.slice(colonIdx + 1);
+          const segments = left.split(";");
+          const rawProp = segments[0].trim().split(".").pop().toUpperCase();
+          const params = segments.slice(1);
+
+          let qpCharset = "utf-8";
+          let hasQP = false;
+          let hasB64 = false;
+          let photoMime = "";
+
+          for (const param of params) {
+            const eq = param.indexOf("=");
+            if (eq === -1) {
+              const bare = param.trim().toUpperCase();
+              if (bare === "QUOTED-PRINTABLE") hasQP = true;
+              else if (bare === "BASE64") hasB64 = true;
+              else if (bare === "JPEG" || bare === "JPG") photoMime = "image/jpeg";
+              else if (bare === "PNG") photoMime = "image/png";
+              else if (bare === "WEBP") photoMime = "image/webp";
+              else if (bare === "GIF") photoMime = "image/gif";
+            } else {
+              const pName = param.slice(0, eq).trim().toUpperCase();
+              const pVal = param.slice(eq + 1).trim();
+              if (pName === "CHARSET") qpCharset = pVal;
+              else if (pName === "ENCODING" && /^QUOTED-PRINTABLE$/i.test(pVal)) hasQP = true;
+              else if (pName === "ENCODING" && /^(BASE64|B)$/i.test(pVal)) hasB64 = true;
+              else if (pName === "TYPE" && /^(JPEG|JPG|PNG|WEBP|GIF)$/i.test(pVal)) {
+                photoMime = `image/${pVal.toLowerCase() === "jpg" ? "jpeg" : pVal.toLowerCase()}`;
+              }
+            }
+          }
+
+          const decodedVal = hasQP ? decodeQuotedPrintable(rawVal, qpCharset) : rawVal.trim();
+
+          if (rawProp === "FN") {
+            const v = unescapeText(decodedVal, version).trim();
+            if (v) card.fullName = v.slice(0, 120);
+          } else if (rawProp === "N") {
+            const parts = decodedVal.split(";").map((s) => unescapeText(s, version).trim());
+            const [ln = "", fn = "", mn = "", prefix = "", suffix = ""] = parts;
+            card.lastName = ln.slice(0, 60);
+            card.firstName = fn.slice(0, 60);
+            if (!card.fullName) {
+              card.fullName = [prefix, fn, mn, ln, suffix].filter(Boolean).join(" ").trim().slice(0, 120);
+            }
+          } else if (rawProp === "ORG") {
+            const orgParts = decodedVal.split(";").map((s) => unescapeText(s, version).trim()).filter(Boolean);
+            if (orgParts.length && !card.org) card.org = orgParts.join(" — ").slice(0, 120);
+          } else if (rawProp === "TITLE" || rawProp === "ROLE") {
+            const t = unescapeText(decodedVal, version).trim();
+            if (t && (!card.title || rawProp === "TITLE")) card.title = t.slice(0, 120);
+          } else if (rawProp === "TEL") {
+            const ph = cleanPhoneValue(unescapeText(decodedVal, version)).slice(0, 60);
+            if (ph && !card.phones.includes(ph) && card.phones.length < 5) card.phones.push(ph);
+          } else if (rawProp === "EMAIL") {
+            const em = unescapeText(decodedVal, version).trim().slice(0, 120);
+            if (em && !card.emails.includes(em) && card.emails.length < 5) card.emails.push(em);
+          } else if (rawProp === "URL") {
+            const u = unescapeText(decodedVal, version).trim();
+            if (u && isSafeUrl(u)) {
+              if (!card.website) card.website = u.slice(0, 200);
+              else if (!card.socials.includes(u) && card.socials.length < 5) card.socials.push(u.slice(0, 200));
+            }
+          } else if (rawProp === "X-SOCIALPROFILE" || rawProp === "SOCIALPROFILE") {
+            const sUrl = unescapeText(decodedVal, version).trim();
+            if (isSafeUrl(sUrl) && !card.socials.includes(sUrl) && card.socials.length < 5) {
+              card.socials.push(sUrl.slice(0, 200));
+            }
+          } else if (rawProp === "ADR") {
+            const adrParts = decodedVal
+              .split(";")
+              .map((s) => unescapeText(s, version).trim())
+              .filter(Boolean);
+            if (adrParts.length && !card.address) {
+              card.address = adrParts.join(", ").slice(0, 200);
+            }
+          } else if (rawProp === "NOTE") {
+            const n = unescapeText(decodedVal, version).trim();
+            if (n && !card.bio) card.bio = n.slice(0, 320);
+          } else if (rawProp === "PHOTO" && !card.photo) {
+            const cleanPayload = decodedVal.replace(/\s+/g, "");
+            if (hasB64 && cleanPayload) {
+              const mime = photoMime || "image/jpeg";
+              const dataUri = `data:${mime};base64,${cleanPayload}`;
+              if (isSafePhoto(dataUri)) card.photo = dataUri;
+            } else if (isSafePhoto(cleanPayload)) {
+              card.photo = cleanPayload;
+            }
+          }
+        }
+
+        if (!card.fullName) {
+          card.fullName = [card.firstName, card.lastName].filter(Boolean).join(" ") || "Imported Contact";
+        }
+        return card;
+      }
+
+      function escVcf(v = "") {
+        return stripControlChars(String(v))
+          .replace(/\\/g, "\\\\")
+          .replace(/\r?\n/g, "\\n")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,");
+      }
+
+      function foldLine(line) {
+        const limit = 74;
+        if (line.length <= limit) return line;
+        const parts = [];
+        for (let i = 0; i < line.length; i += limit) {
+          parts.push((i === 0 ? "" : " ") + line.slice(i, i + limit));
+        }
+        return parts.join("\r\n");
+      }
+
+      function toVcf(c) {
+        const nameParts = (c.fullName || "").trim().split(/\s+/);
+        const ln = c.lastName || (nameParts.length > 1 ? nameParts.slice(-1)[0] : "");
+        const fn = c.firstName || nameParts[0] || c.fullName || "Contact";
+        const out = [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          foldLine(`N:${escVcf(ln)};${escVcf(fn)};;;`),
+          foldLine(`FN:${escVcf(c.fullName || fn)}`)
+        ];
+        if (c.org) out.push(foldLine(`ORG:${escVcf(c.org)}`));
+        if (c.title) out.push(foldLine(`TITLE:${escVcf(c.title)}`));
+        (c.phones || []).filter(Boolean).forEach((ph) => out.push(foldLine(`TEL;TYPE=CELL:${escVcf(ph)}`)));
+        (c.emails || []).filter(Boolean).forEach((em) => out.push(foldLine(`EMAIL;TYPE=INTERNET:${escVcf(em)}`)));
+        if (c.website && isSafeUrl(c.website)) out.push(foldLine(`URL:${escVcf(c.website)}`));
+        (c.socials || []).filter(isSafeUrl).forEach((sUrl) => out.push(foldLine(`X-SOCIALPROFILE:${escVcf(sUrl)}`)));
+        if (c.address) out.push(foldLine(`ADR;TYPE=WORK:;;${escVcf(c.address)};;;;`));
+        if (c.bio) out.push(foldLine(`NOTE:${escVcf(c.bio)}`));
+        if (c.photo && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(c.photo)) {
+          const m = c.photo.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i);
+          if (m && m[2].length < 280_000) {
+            const t = m[1].toUpperCase() === "JPG" ? "JPEG" : m[1].toUpperCase();
+            out.push(foldLine(`PHOTO;ENCODING=b;TYPE=${t}:${m[2].trim()}`));
+          }
+        }
+        out.push("END:VCARD");
+        return out.join("\r\n") + "\r\n";
+      }
+
+      /* ===================================================================
+         EXPLICIT LOCAL SAVE (INDEXEDDB + MEMORY FALLBACK)
+         =================================================================== */
+      const memoryStore = new Map();
+
+      function openCardDb() {
+        return new Promise((resolve) => {
+          if (!("indexedDB" in window)) return resolve(null);
+          try {
+            const req = indexedDB.open("VisitingCardViewerDB", 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains("cards")) {
+                db.createObjectStore("cards", { keyPath: "id" });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      async function persistCardExplicitly(card) {
+        const cleanCard = normalizeCardSchema(card);
+        if (!cleanCard) throw new Error("Card requires a valid name before saving.");
+        memoryStore.set(cleanCard.id, structuredClone(cleanCard));
+        const db = await openCardDb();
+        if (db) {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction("cards", "readwrite");
+            tx.objectStore("cards").put(cleanCard);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        }
+        await refreshSavedCardsList();
+        return cleanCard;
+      }
+
+      async function loadSavedCards() {
+        const db = await openCardDb();
+        if (!db) return Array.from(memoryStore.values());
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction("cards", "readonly");
+            const req = tx.objectStore("cards").getAll();
+            req.onsuccess = () => {
+              const list = (req.result || []).map(normalizeCardSchema).filter(Boolean);
+              resolve(list.length ? list : Array.from(memoryStore.values()));
+            };
+            req.onerror = () => resolve(Array.from(memoryStore.values()));
+          } catch {
+            resolve(Array.from(memoryStore.values()));
+          }
+        });
+      }
+
+      async function refreshSavedCardsList() {
+        savedCardsCache = await loadSavedCards();
+        els.savedCardsBar.replaceChildren();
+        if (!savedCardsCache.length) return;
+
+        const label = document.createElement("span");
+        label.style.fontSize = "0.76rem";
+        label.style.color = "var(--muted)";
+        label.textContent = "Saved:";
+        els.savedCardsBar.appendChild(label);
+
+        savedCardsCache.slice(-6).forEach((sc) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = sc.fullName;
+          btn.style.minHeight = "28px";
+          btn.style.padding = "3px 9px";
+          btn.style.fontSize = "0.75rem";
+          btn.addEventListener("click", () => {
+            renderAll(structuredClone(sc));
+            populateEditorInputs(sc);
+            setStatus(`Loaded saved card "${sc.fullName}".`, "success");
+          });
+          els.savedCardsBar.appendChild(btn);
+        });
+      }
+
+      /* ===================================================================
+         QR CODE RENDERING + PNG & SVG DOWNLOADS (P1 & P2)
+         =================================================================== */
+      function drawQr(target, text, px = 126) {
+        target.replaceChildren();
+        const payload = String(text || "");
+        if (typeof window.QRCode === "function") {
+          try {
+            new window.QRCode(target, {
+              text: payload.slice(0, 1200),
+              width: px,
+              height: px,
+              colorDark: "#0f172a",
+              colorLight: "#ffffff",
+              correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+            });
+            return;
+          } catch {
+            // Fall through to clean status badge if payload exceeds QR capacity
+          }
+        }
+        const fallback = document.createElement("span");
+        fallback.style.fontSize = "0.72rem";
+        fallback.style.color = "#475569";
+        fallback.textContent = "QR unavailable";
+        target.appendChild(fallback);
+      }
+
+      function exportQrAsPng(container, filename) {
+        const canvas = container.querySelector("canvas");
+        if (!canvas) {
+          setStatus("QR canvas is not ready for PNG export.", "error");
+          return;
+        }
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setStatus(`Downloaded ${filename}`, "success");
+      }
+
+      function exportQrAsSvg(container, filename) {
+        const canvas = container.querySelector("canvas");
+        if (!canvas || !canvas.width || !canvas.height) {
+          setStatus("QR source is not ready for SVG export.", "error");
+          return;
+        }
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const data = ctx.getImageData(0, 0, w, h).data;
+        const step = Math.max(2, Math.round(w / 45));
+        const rects = [];
+
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            const cy = Math.min(h - 1, y + Math.floor(step / 2));
+            const cx = Math.min(w - 1, x + Math.floor(step / 2));
+            const idx = (cy * w + cx) * 4;
+            const lum = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+            if (lum < 140) {
+              rects.push(`<rect x="${x}" y="${y}" width="${step}" height="${step}" fill="#0f172a"/>`);
+            }
+          }
+        }
+
+        const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#ffffff"/>${rects.join("")}</svg>`;
+        const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus(`Downloaded ${filename}`, "success");
+      }
+
+      function buildShareUrl(c) {
+        const u = new URL(window.location.href);
+        try {
+          const compact = {
+            fullName: c.fullName,
+            title: c.title,
+            org: c.org,
+            bio: c.bio,
+            phones: c.phones,
+            emails: c.emails,
+            website: c.website,
+            address: c.address,
+            socials: c.socials,
+            photo: c.photo && c.photo.length <= 900 ? c.photo : ""
+          };
+          const b64 = encodeBase64Utf8(JSON.stringify(compact));
+          if (b64.length <= 1800) {
+            u.searchParams.set("vcard", b64);
+          } else {
+            u.searchParams.delete("vcard");
+          }
+        } catch {
+          // Keep current URL
+        }
+        return u.toString();
+      }
+
+      /* ===================================================================
+         RENDERING ENGINE (SAFE DOM APIs ONLY)
+         =================================================================== */
+      function renderAll(c) {
+        activeCard = c;
+        document.title = `${c.fullName || "Visiting Card"} — Visiting Card`;
+
+        els.frontCompany.textContent = (c.org || "").toUpperCase();
+        els.frontName.textContent = c.fullName || "Contact";
+        els.frontTitle.textContent = c.title || "";
+
+        els.frontAvatar.replaceChildren();
+        if (isSafePhoto(c.photo)) {
+          const img = document.createElement("img");
+          img.src = c.photo;
+          img.alt = `${c.fullName || "Contact"} portrait`;
+          img.style.width = "100%";
+          img.style.height = "100%";
+          img.style.objectFit = "cover";
+          img.style.borderRadius = "10px";
+          els.frontAvatar.appendChild(img);
+        } else {
+          const initials = (c.fullName || "VC")
+            .split(/\s+/)
+            .map((w) => w[0])
+            .filter(Boolean)
+            .slice(0, 2)
+            .join("")
+            .toUpperCase();
+          els.frontAvatar.textContent = initials || "VC";
+        }
+
+        const phone = (c.phones && c.phones[0]) || "";
+        const email = (c.emails && c.emails[0]) || "";
+        const web = c.website && isSafeUrl(c.website) ? c.website : "";
+        const telHref = sanitizePhoneHref(phone);
+        const mailHref = sanitizeEmailHref(email);
+
+        els.frontPhone.textContent = phone;
+        els.frontPhone.href = telHref || "#";
+        els.frontPhone.style.display = phone && telHref ? "" : "none";
+
+        els.frontEmail.textContent = email;
+        els.frontEmail.href = mailHref || "#";
+        els.frontEmail.style.display = email && mailHref ? "" : "none";
+
+        els.frontWeb.textContent = web ? web.replace(/^https?:\/\//i, "") : "";
+        els.frontWeb.href = web || "#";
+        els.frontWeb.style.display = web ? "" : "none";
+
+        els.backName.textContent = c.fullName || "Contact";
+        els.backCompany.textContent = c.org || "";
+        els.backAddress.textContent = c.address || "";
+        els.backBio.textContent = c.bio || "";
+
+        els.backSocials.replaceChildren();
+        (c.socials || []).filter(isSafeUrl).forEach((sUrl, idx) => {
+          const a = document.createElement("a");
+          a.className = "vc-social-chip";
+          a.href = sUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          try {
+            const host = new URL(sUrl).hostname.replace(/^www\./, "");
+            a.textContent = host || `Link ${idx + 1}`;
+          } catch {
+            a.textContent = `Link ${idx + 1}`;
+          }
+          els.backSocials.appendChild(a);
+        });
+
+        els.actCall.href = telHref || "#";
+        els.actCall.setAttribute("aria-disabled", String(!telHref));
+        els.actCall.style.opacity = telHref ? "1" : "0.45";
+
+        els.actEmail.href = mailHref || "#";
+        els.actEmail.setAttribute("aria-disabled", String(!mailHref));
+        els.actEmail.style.opacity = mailHref ? "1" : "0.45";
+
+        els.actWeb.href = web || "#";
+        els.actWeb.setAttribute("aria-disabled", String(!web));
+        els.actWeb.style.opacity = web ? "1" : "0.45";
+
+        const shareUrl = buildShareUrl(c);
+        els.shareQrUrl.textContent = shareUrl;
+
+        const vcfStr = toVcf(c);
+        const vcfUri = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcfStr)}`;
+        const isCompactVcf = vcfUri.length <= 1150;
+        const vcfQrText = isCompactVcf ? vcfUri : vcfStr.slice(0, 1150);
+        els.vcfQrHint.textContent = isCompactVcf
+          ? "Scan to save vCard 3.0 contact"
+          : "Compact vCard 3.0 preview encoded (use Download .VCF for full photo/notes)";
+
+        drawQr(els.shareQr, shareUrl, 126);
+        drawQr(els.vcfQr, vcfQrText, 126);
+        drawQr(els.miniShareQr, shareUrl, 58);
+        drawQr(els.miniVcfQr, vcfQrText, 58);
+      }
+
+      function populateEditorInputs(c) {
+        els.editFullName.value = c.fullName || "";
+        els.editTitle.value = c.title || "";
+        els.editOrg.value = c.org || "";
+        els.editPhone.value = (c.phones && c.phones[0]) || "";
+        els.editEmail.value = (c.emails && c.emails[0]) || "";
+        els.editWebsite.value = c.website || "";
+        els.editAddress.value = c.address || "";
+        els.editSocialUrl.value = (c.socials && c.socials[0]) || "";
+        els.editBio.value = c.bio || "";
+      }
+
+      function readDraftFromEditor() {
+        const socials = [];
+        const rawSocial = els.editSocialUrl.value.trim();
+        if (rawSocial) {
+          if (!isSafeUrl(rawSocial)) {
+            setStatus("Social URL must use https:// or http://.", "error");
+            return null;
+          }
+          socials.push(rawSocial);
+        }
+
+        const rawWeb = els.editWebsite.value.trim();
+        if (rawWeb && !isSafeUrl(rawWeb)) {
+          setStatus("Website URL must use https:// or http://.", "error");
+          return null;
+        }
+
+        return normalizeCardSchema({
+          ...activeCard,
+          fullName: els.editFullName.value,
+          title: els.editTitle.value,
+          org: els.editOrg.value,
+          phones: els.editPhone.value.trim() ? [els.editPhone.value.trim()] : [],
+          emails: els.editEmail.value.trim() ? [els.editEmail.value.trim()] : [],
+          website: rawWeb,
+          address: els.editAddress.value,
+          socials,
+          bio: els.editBio.value
+        });
+      }
+
+      function setSide(isBack) {
+        els.cardFrame.classList.toggle("is-back", isBack);
+        els.showFrontBtn.classList.toggle("active", !isBack);
+        els.showBackBtn.classList.toggle("active", isBack);
+        els.showFrontBtn.setAttribute("aria-pressed", String(!isBack));
+        els.showBackBtn.setAttribute("aria-pressed", String(isBack));
+      }
+
+      /* ===================================================================
+         EVENT LISTENERS & SAFE KEYBOARD NAVIGATION (P2 & P3)
+         =================================================================== */
+      els.showFrontBtn.addEventListener("click", () => setSide(false));
+      els.showBackBtn.addEventListener("click", () => setSide(true));
+
+      els.templateSelect.addEventListener("change", (e) => {
+        const isBack = els.cardFrame.classList.contains("is-back");
+        els.cardFrame.className = `card-frame ${e.target.value}${isBack ? " is-back" : ""}`;
+      });
+
+      els.toggleEditorBtn.addEventListener("click", () => {
+        const nextOpen = !els.editorDrawer.classList.contains("open");
+        els.editorDrawer.classList.toggle("open", nextOpen);
+        els.toggleEditorBtn.setAttribute("aria-expanded", String(nextOpen));
+        if (nextOpen) populateEditorInputs(activeCard);
+      });
+
+      els.previewDraftBtn.addEventListener("click", () => {
+        const draft = readDraftFromEditor();
+        if (draft) {
+          renderAll(draft);
+          setStatus(`Previewing changes for "${draft.fullName}" (click Save Card to persist).`);
+        }
+      });
+
+      els.saveCardBtn.addEventListener("click", async () => {
+        const draft = readDraftFromEditor();
+        if (!draft) return;
+        try {
+          const saved = await persistCardExplicitly(draft);
+          renderAll(saved);
+          setStatus(`Saved "${saved.fullName}" locally.`, "success");
+        } catch (err) {
+          setStatus(err.message || "Could not save card.", "error");
+        }
+      });
+
+      els.contactPicker.addEventListener("change", (e) => {
+        const idx = Number(e.target.value);
+        if (importedCards[idx]) {
+          const selected = importedCards[idx];
+          renderAll(selected);
+          populateEditorInputs(selected);
+          setStatus(`Viewing contact ${idx + 1} of ${importedCards.length}: "${selected.fullName}" (vCard ${selected.versionDetected}).`);
+        }
+      });
+
+      els.vcfFile.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+          setStatus("VCF file exceeds the 5 MB limit.", "error");
+          e.target.value = "";
+          return;
+        }
+        try {
+          const text = await file.text();
+          const cards = parseAllVcfVersions(text);
+          if (!cards.length) {
+            setStatus("No valid BEGIN:VCARD contact found in file.", "error");
+            return;
+          }
+
+          importedCards = cards;
+          if (cards.length > 1) {
+            els.contactPicker.replaceChildren();
+            cards.forEach((c, idx) => {
+              const opt = document.createElement("option");
+              opt.value = String(idx);
+              opt.textContent = `${idx + 1}. ${c.fullName} (v${c.versionDetected})`;
+              els.contactPicker.appendChild(opt);
+            });
+            els.contactPicker.style.display = "";
+          } else {
+            els.contactPicker.style.display = "none";
+          }
+
+          renderAll(cards[0]);
+          populateEditorInputs(cards[0]);
+          setStatus(
+            cards.length > 1
+              ? `Imported ${cards.length} contacts from ${file.name} (vCard ${cards[0].versionDetected}).`
+              : `Loaded "${cards[0].fullName}" from ${file.name} (vCard ${cards[0].versionDetected}).`,
+            "success"
+          );
+        } catch {
+          setStatus("Unable to parse VCF file.", "error");
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      function triggerVcfDownload(card) {
+        const blob = new Blob([toVcf(card)], { type: "text/vcard;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const slug = (card.fullName || "contact")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || "contact";
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${slug}.vcf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus(`Downloaded ${slug}.vcf`, "success");
+      }
+
+      els.downloadVcfBtn.addEventListener("click", () => triggerVcfDownload(activeCard));
+
+      els.shareQrPngBtn.addEventListener("click", () => {
+        const slug = (activeCard.fullName || "vcard").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        exportQrAsPng(els.shareQr, `${slug}-share-qr.png`);
+      });
+
+      els.shareQrSvgBtn.addEventListener("click", () => {
+        const slug = (activeCard.fullName || "vcard").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        exportQrAsSvg(els.shareQr, `${slug}-share-qr.svg`);
+      });
+
+      els.vcfQrPngBtn.addEventListener("click", () => {
+        const slug = (activeCard.fullName || "vcard").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        exportQrAsPng(els.vcfQr, `${slug}-vcf-qr.png`);
+      });
+
+      els.vcfQrSvgBtn.addEventListener("click", () => {
+        const slug = (activeCard.fullName || "vcard").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        exportQrAsSvg(els.vcfQr, `${slug}-vcf-qr.svg`);
+      });
+
+      els.actCopyShare.addEventListener("click", async () => {
+        const link = buildShareUrl(activeCard);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(link);
+            setStatus("Share link copied to clipboard.", "success");
+            return;
+          }
+        } catch {
+          // Fallback below
+        }
+        const helper = document.createElement("textarea");
+        helper.value = link;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand("copy");
+        helper.remove();
+        setStatus("Share link copied to clipboard.", "success");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "f") {
+          setSide(false);
+        } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "b") {
+          setSide(true);
+        }
+      });
+
+      /* ===================================================================
+         INITIALIZATION & ?vcard= QUERY PARAM INGESTION
+         =================================================================== */
+      const paramData = new URLSearchParams(window.location.search).get("vcard");
+      if (paramData) {
+        try {
+          const decodedJson = JSON.parse(decodeBase64Utf8(paramData));
+          const validated = normalizeCardSchema(decodedJson);
+          if (validated) {
+            renderAll(validated);
+            setStatus(`Viewing shared vCard for "${validated.fullName}".`, "success");
+          } else {
+            renderAll(structuredClone(DEFAULT_CARD));
+            setStatus("Shared card data was incomplete; showing default card.", "error");
+          }
+        } catch {
+          renderAll(structuredClone(DEFAULT_CARD));
+          setStatus("Invalid shared card parameter; showing default card.", "error");
+        }
+      } else {
+        renderAll(structuredClone(DEFAULT_CARD));
+      }
+
+      populateEditorInputs(activeCard);
+      refreshSavedCardsList();
+
+      window.addEventListener("load", () => renderAll(activeCard));
+    })();
+  </script>
+</body>
+</html>

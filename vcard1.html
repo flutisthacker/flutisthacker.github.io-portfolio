@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Visiting Card</title>
+  <meta name="description" content="Landscape digital visiting card viewer with multiple templates, VCF import, and QR codes to share or download the vCard." />
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #1e3a8a;
+      --accent-ink: #ffffff;
+      --shadow-stage: 0 22px 48px -16px rgba(15, 23, 42, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #f8fafc 0%, var(--bg) 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Compact Toolbar */
+    .toolbar {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select,
+    button,
+    .file-btn {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover,
+    .file-btn:hover,
+    select:hover {
+      background: var(--surface-subtle);
+      border-color: #cbd5e1;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      opacity: 0.94;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .status-strip {
+      max-width: 960px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 0 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    .status-strip.error {
+      color: #b91c1c;
+      font-weight: 500;
+    }
+
+    /* Stage */
+    .stage {
+      max-width: 960px;
+      width: 100%;
+      margin: 12px auto 32px;
+      padding: 0 18px;
+      display: grid;
+      gap: 24px;
+      justify-items: center;
+    }
+
+    .card-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .seg-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* Authentic Landscape Visiting Card (3.5 : 2 ratio) */
+    .card-frame {
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 1.75 / 1;
+      position: relative;
+      perspective: 1200px;
+    }
+
+    @media (max-width: 540px) {
+      .card-frame {
+        aspect-ratio: 1.55 / 1;
+      }
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-frame.is-back .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      box-shadow: var(--shadow-stage);
+      overflow: hidden;
+      background: var(--vc-bg, #ffffff);
+      color: var(--vc-fg, #0f172a);
+      --vc-accent: #1e3a8a;
+      --vc-muted: rgba(15, 23, 42, 0.62);
+      --vc-rule: rgba(15, 23, 42, 0.12);
+      border: 1px solid var(--vc-rule);
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Front Layout */
+    .vc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .vc-brand-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--vc-accent);
+    }
+
+    .vc-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--vc-accent);
+      background: rgba(148, 163, 184, 0.16);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--vc-accent);
+      flex-shrink: 0;
+    }
+
+    .vc-identity {
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    .vc-name {
+      margin: 0;
+      font-size: clamp(1.2rem, 3.2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .vc-title {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--vc-muted);
+      font-weight: 500;
+    }
+
+    .vc-front-footer {
+      border-top: 1px solid var(--vc-rule);
+      padding-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 0.76rem;
+      color: var(--vc-muted);
+    }
+
+    .vc-front-footer a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .vc-front-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Back Layout */
+    .vc-back-grid {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 480px) {
+      .vc-back-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    .vc-back-info {
+      display: grid;
+      gap: 5px;
+      font-size: 0.78rem;
+    }
+
+    .vc-back-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--vc-accent);
+      margin-bottom: 2px;
+    }
+
+    .vc-back-line {
+      color: var(--vc-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vc-back-qr-pair {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .mini-qr-slot {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    .mini-qr-slot canvas,
+    .mini-qr-slot svg {
+      width: 66px !important;
+      height: 66px !important;
+      display: block;
+    }
+
+    .mini-qr-caption {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 3px;
+      color: #334155;
+    }
+
+    /* Card Templates */
+    .theme-classic {
+      --vc-bg: #ffffff;
+      --vc-fg: #0f172a;
+      --vc-accent: #1e3a8a;
+      --vc-muted: #475569;
+      --vc-rule: #e2e8f0;
+    }
+
+    .theme-minimal {
+      --vc-bg: #ffffff;
+      --vc-fg: #111827;
+      --vc-accent: #111827;
+      --vc-muted: #6b7280;
+      --vc-rule: #f1f5f9;
+    }
+
+    .theme-corporate {
+      --vc-bg: linear-gradient(120deg, #f8fafc 0%, #eef2ff 100%);
+      --vc-fg: #0f172a;
+      --vc-accent: #1d4ed8;
+      --vc-muted: #475569;
+      --vc-rule: rgba(30, 64, 175, 0.14);
+    }
+
+    .theme-creative {
+      --vc-bg: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      --vc-fg: #1c1917;
+      --vc-accent: #c2410c;
+      --vc-muted: #57534e;
+      --vc-rule: rgba(194, 65, 12, 0.18);
+    }
+
+    .theme-obsidian {
+      --vc-bg: #0b0f19;
+      --vc-fg: #f8fafc;
+      --vc-accent: #38bdf8;
+      --vc-muted: #94a3b8;
+      --vc-rule: rgba(255, 255, 255, 0.14);
+    }
+
+    .theme-gold {
+      --vc-bg: linear-gradient(135deg, #141210 0%, #272118 100%);
+      --vc-fg: #fafaf9;
+      --vc-accent: #eab308;
+      --vc-muted: #d6d3d1;
+      --vc-rule: rgba(234, 179, 8, 0.25);
+    }
+
+    /* Quick Action Strip + Dual QR Bar below card */
+    .below-card-panel {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .quick-actions a,
+    .quick-actions button {
+      text-decoration: none;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .qr-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .qr-tile h2 {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .qr-holder {
+      width: 136px;
+      height: 136px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-holder canvas,
+    .qr-holder svg {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .qr-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <span class="toolbar-title">Visiting Card</span>
+    <div class="toolbar-actions">
+      <select id="templateSelect" aria-label="Visiting card template">
+        <option value="theme-classic">Classic</option>
+        <option value="theme-minimal">Minimal</option>
+        <option value="theme-corporate">Corporate</option>
+        <option value="theme-creative">Creative</option>
+        <option value="theme-obsidian">Obsidian Dark</option>
+        <option value="theme-gold">Luxury Gold</option>
+      </select>
+
+      <label class="file-btn" for="vcfFile">Import .VCF</label>
+      <input type="file" id="vcfFile" accept=".vcf,.vcard,text/vcard,text/x-vcard" />
+
+      <button type="button" id="downloadVcfBtn" class="primary">Download .VCF</button>
+    </div>
+  </header>
+
+  <div id="statusStrip" class="status-strip" role="status" aria-live="polite">
+    Sample visiting card loaded — import a .vcf file or flip the card.
+  </div>
+
+  <main class="stage">
+    <div class="card-controls-row" role="group" aria-label="Card side toggle">
+      <button type="button" id="showFrontBtn" class="seg-btn active">Front</button>
+      <button type="button" id="showBackBtn" class="seg-btn">Back</button>
+    </div>
+
+    <div id="cardFrame" class="card-frame theme-classic">
+      <div class="card-inner">
+        <!-- FRONT OF VISITING CARD -->
+        <section class="card-face card-front" aria-label="Visiting card front">
+          <div class="vc-top">
+            <div>
+              <div id="frontCompany" class="vc-brand-tag">NORTHSTAR STUDIO</div>
+              <div class="vc-identity">
+                <h1 id="frontName" class="vc-name">Nischal Shrestha</h1>
+                <p id="frontTitle" class="vc-title">Founding Product Architect</p>
+              </div>
+            </div>
+            <div id="frontAvatar" class="vc-avatar">NS</div>
+          </div>
+
+          <div class="vc-front-footer">
+            <a id="frontPhone" href="tel:+9779800000000">+977 980-0000000</a>
+            <a id="frontEmail" href="mailto:nischal@example.com">nischal@example.com</a>
+            <a id="frontWeb" href="https://example.com" target="_blank" rel="noopener noreferrer">example.com</a>
+          </div>
+        </section>
+
+        <!-- BACK OF VISITING CARD -->
+        <section class="card-face card-back" aria-label="Visiting card back">
+          <div class="vc-back-grid">
+            <div class="vc-back-info">
+              <div id="backName" class="vc-back-name">Nischal Shrestha</div>
+              <div id="backCompany" class="vc-back-line">Northstar Studio</div>
+              <div id="backAddress" class="vc-back-line">Lazimpat, Kathmandu, Nepal</div>
+              <div id="backBio" class="vc-back-line">Clean software, tactile interfaces, and resilient web systems.</div>
+            </div>
+            <div class="vc-back-qr-pair">
+              <div class="mini-qr-slot">
+                <div id="miniShareQr"></div>
+                <div class="mini-qr-caption">Share</div>
+              </div>
+              <div class="mini-qr-slot">
+                <div id="miniVcfQr"></div>
+                <div class="mini-qr-caption">.VCF</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="below-card-panel">
+      <div class="quick-actions">
+        <a id="actCall" class="file-btn" href="#">Call</a>
+        <a id="actEmail" class="file-btn" href="#">Email</a>
+        <a id="actWeb" class="file-btn" href="#" target="_blank" rel="noopener noreferrer">Website</a>
+        <button type="button" id="actCopyShare">Copy Share Link</button>
+      </div>
+
+      <div class="qr-grid">
+        <div class="qr-tile">
+          <h2>1. Share vCard QR</h2>
+          <div id="shareQr" class="qr-holder"></div>
+          <div id="shareQrUrl" class="qr-hint"></div>
+        </div>
+
+        <div class="qr-tile">
+          <h2>2. Download .VCF QR</h2>
+          <div id="vcfQr" class="qr-holder"></div>
+          <div class="qr-hint">Scan to save vCard 3.0 contact</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+  <script>
+    (() => {
+      const DEFAULT_CARD = {
+        fullName: "Nischal Shrestha",
+        firstName: "Nischal",
+        lastName: "Shrestha",
+        title: "Founding Product Architect",
+        org: "Northstar Studio",
+        bio: "Clean software, tactile interfaces, and resilient web systems.",
+        phones: ["+977 980-0000000"],
+        emails: ["nischal@example.com"],
+        website: "https://example.com",
+        address: "Lazimpat, Kathmandu, Nepal",
+        photo: ""
+      };
+
+      let activeCard = { ...DEFAULT_CARD };
+
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        templateSelect: $("templateSelect"),
+        vcfFile: $("vcfFile"),
+        downloadVcfBtn: $("downloadVcfBtn"),
+        statusStrip: $("statusStrip"),
+        showFrontBtn: $("showFrontBtn"),
+        showBackBtn: $("showBackBtn"),
+        cardFrame: $("cardFrame"),
+        frontCompany: $("frontCompany"),
+        frontName: $("frontName"),
+        frontTitle: $("frontTitle"),
+        frontAvatar: $("frontAvatar"),
+        frontPhone: $("frontPhone"),
+        frontEmail: $("frontEmail"),
+        frontWeb: $("frontWeb"),
+        backName: $("backName"),
+        backCompany: $("backCompany"),
+        backAddress: $("backAddress"),
+        backBio: $("backBio"),
+        miniShareQr: $("miniShareQr"),
+        miniVcfQr: $("miniVcfQr"),
+        shareQr: $("shareQr"),
+        shareQrUrl: $("shareQrUrl"),
+        vcfQr: $("vcfQr"),
+        actCall: $("actCall"),
+        actEmail: $("actEmail"),
+        actWeb: $("actWeb"),
+        actCopyShare: $("actCopyShare")
+      };
+
+      function setStatus(msg, isErr = false) {
+        els.statusStrip.textContent = msg;
+        els.statusStrip.classList.toggle("error", Boolean(isErr));
+      }
+
+      function isSafeUrl(u) {
+        if (!u || typeof u !== "string") return false;
+        try {
+          const p = new URL(u.trim(), window.location.origin);
+          return p.protocol === "https:" || p.protocol === "http:";
+        } catch {
+          return false;
+        }
+      }
+
+      function isSafePhoto(src) {
+        if (!src || typeof src !== "string") return false;
+        const s = src.trim();
+        if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(s)) {
+          return s.length < 1_200_000;
+        }
+        return isSafeUrl(s);
+      }
+
+      function escVcf(v = "") {
+        return String(v)
+          .replace(/\\/g, "\\\\")
+          .replace(/\r?\n/g, "\\n")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,");
+      }
+
+      function unescVcf(v = "") {
+        return String(v)
+          .replace(/\\n/gi, "\n")
+          .replace(/\\,/g, ",")
+          .replace(/\\;/g, ";")
+          .replace(/\\\\/g, "\\");
+      }
+
+      function foldLine(line) {
+        const limit = 74;
+        if (line.length <= limit) return line;
+        const parts = [];
+        for (let i = 0; i < line.length; i += limit) {
+          parts.push((i === 0 ? "" : " ") + line.slice(i, i + limit));
+        }
+        return parts.join("\r\n");
+      }
+
+      function toVcf(c) {
+        const nameParts = (c.fullName || "").trim().split(/\s+/);
+        const ln = c.lastName || (nameParts.length > 1 ? nameParts.slice(-1)[0] : "");
+        const fn = c.firstName || nameParts[0] || c.fullName || "Contact";
+        const out = [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          foldLine(`N:${escVcf(ln)};${escVcf(fn)};;;`),
+          foldLine(`FN:${escVcf(c.fullName || fn)}`)
+        ];
+        if (c.org) out.push(foldLine(`ORG:${escVcf(c.org)}`));
+        if (c.title) out.push(foldLine(`TITLE:${escVcf(c.title)}`));
+        (c.phones || []).filter(Boolean).forEach((ph) => out.push(foldLine(`TEL;TYPE=CELL:${escVcf(ph)}`)));
+        (c.emails || []).filter(Boolean).forEach((em) => out.push(foldLine(`EMAIL;TYPE=INTERNET:${escVcf(em)}`)));
+        if (c.website && isSafeUrl(c.website)) out.push(foldLine(`URL:${escVcf(c.website)}`));
+        if (c.address) out.push(foldLine(`ADR;TYPE=WORK:;;${escVcf(c.address)};;;;`));
+        if (c.bio) out.push(foldLine(`NOTE:${escVcf(c.bio)}`));
+        if (c.photo && /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(c.photo)) {
+          const m = c.photo.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
+          if (m) {
+            const t = m[1].toUpperCase() === "JPG" ? "JPEG" : m[1].toUpperCase();
+            out.push(foldLine(`PHOTO;ENCODING=b;TYPE=${t}:${m[2].trim()}`));
+          }
+        }
+        out.push("END:VCARD");
+        return out.join("\r\n") + "\r\n";
+      }
+
+      function fromVcf(raw) {
+        const unfolded = String(raw).replace(/\r?\n[ \t]/g, "");
+        const lines = unfolded.split(/\r?\n/);
+        const card = {
+          fullName: "",
+          firstName: "",
+          lastName: "",
+          title: "",
+          org: "",
+          bio: "",
+          phones: [],
+          emails: [],
+          website: "",
+          address: "",
+          photo: ""
+        };
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const idx = line.indexOf(":");
+          if (idx === -1) continue;
+          const spec = line.slice(0, idx).toUpperCase();
+          const prop = spec.split(";")[0].split(".").pop();
+          const val = unescVcf(line.slice(idx + 1).trim());
+
+          if (prop === "FN" && val) card.fullName = val;
+          else if (prop === "N") {
+            const [ln = "", fn = ""] = val.split(";").map((s) => s.trim());
+            card.lastName = ln;
+            card.firstName = fn;
+          } else if (prop === "ORG" && val) card.org = val.split(";")[0].trim();
+          else if (prop === "TITLE" && val) card.title = val;
+          else if (prop === "TEL" && val && !card.phones.includes(val)) card.phones.push(val);
+          else if (prop === "EMAIL" && val && !card.emails.includes(val)) card.emails.push(val);
+          else if (prop === "URL" && val && !card.website && isSafeUrl(val)) card.website = val;
+          else if (prop === "ADR" && val) {
+            const p = val.split(";").map((x) => x.trim()).filter(Boolean);
+            if (p.length) card.address = p.join(", ");
+          } else if (prop === "NOTE" && val) card.bio = val;
+          else if (prop === "PHOTO" && val) {
+            if (/ENCODING=B/i.test(spec)) {
+              const tm = spec.match(/TYPE=(JPEG|JPG|PNG|WEBP)/i);
+              const mime = tm ? `image/${tm[1].toLowerCase() === "jpg" ? "jpeg" : tm[1].toLowerCase()}` : "image/jpeg";
+              const uri = `data:${mime};base64,${val.replace(/\s+/g, "")}`;
+              if (isSafePhoto(uri)) card.photo = uri;
+            } else if (isSafePhoto(val)) {
+              card.photo = val;
+            }
+          }
+        }
+
+        if (!card.fullName) {
+          card.fullName = [card.firstName, card.lastName].filter(Boolean).join(" ") || "Contact";
+        }
+        return card;
+      }
+
+      function drawQr(target, text, px = 120) {
+        target.innerHTML = "";
+        const payload = String(text || "").slice(0, 1150);
+        if (typeof window.QRCode === "function") {
+          new window.QRCode(target, {
+            text: payload,
+            width: px,
+            height: px,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+          });
+        }
+      }
+
+      function buildShareUrl(c) {
+        const u = new URL(window.location.href);
+        try {
+          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(c))));
+          if (b64.length < 1800) u.searchParams.set("vcard", b64);
+        } catch {}
+        return u.toString();
+      }
+
+      function renderAll(c) {
+        activeCard = c;
+        document.title = `${c.fullName || "Visiting Card"} — Visiting Card`;
+
+        els.frontCompany.textContent = (c.org || "").toUpperCase();
+        els.frontName.textContent = c.fullName || "Contact";
+        els.frontTitle.textContent = c.title || "";
+
+        els.frontAvatar.innerHTML = "";
+        if (isSafePhoto(c.photo)) {
+          const img = document.createElement("img");
+          img.src = c.photo;
+          img.alt = c.fullName || "Profile photo";
+          img.style.width = "100%";
+          img.style.height = "100%";
+          img.style.objectFit = "cover";
+          img.style.borderRadius = "10px";
+          els.frontAvatar.appendChild(img);
+        } else {
+          const initials = (c.fullName || "VC")
+            .split(/\s+/)
+            .map((w) => w[0])
+            .filter(Boolean)
+            .slice(0, 2)
+            .join("")
+            .toUpperCase();
+          els.frontAvatar.textContent = initials || "VC";
+        }
+
+        const phone = (c.phones && c.phones[0]) || "";
+        const email = (c.emails && c.emails[0]) || "";
+        const web = c.website && isSafeUrl(c.website) ? c.website : "";
+
+        els.frontPhone.textContent = phone;
+        els.frontPhone.href = phone ? `tel:${encodeURIComponent(phone.replace(/[^\d+]/g, ""))}` : "#";
+        els.frontPhone.style.display = phone ? "" : "none";
+
+        els.frontEmail.textContent = email;
+        els.frontEmail.href = email ? `mailto:${encodeURIComponent(email)}` : "#";
+        els.frontEmail.style.display = email ? "" : "none";
+
+        els.frontWeb.textContent = web ? web.replace(/^https?:\/\//i, "") : "";
+        els.frontWeb.href = web || "#";
+        els.frontWeb.style.display = web ? "" : "none";
+
+        els.backName.textContent = c.fullName || "Contact";
+        els.backCompany.textContent = c.org || "";
+        els.backAddress.textContent = c.address || "";
+        els.backBio.textContent = c.bio || "";
+
+        els.actCall.href = phone ? `tel:${encodeURIComponent(phone.replace(/[^\d+]/g, ""))}` : "#";
+        els.actEmail.href = email ? `mailto:${encodeURIComponent(email)}` : "#";
+        els.actWeb.href = web || "#";
+
+        const shareUrl = buildShareUrl(c);
+        els.shareQrUrl.textContent = shareUrl;
+
+        const vcfStr = toVcf(c);
+        const vcfUri = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcfStr)}`;
+        const vcfQrText = vcfUri.length <= 1150 ? vcfUri : vcfStr;
+
+        drawQr(els.shareQr, shareUrl, 120);
+        drawQr(els.vcfQr, vcfQrText, 120);
+        drawQr(els.miniShareQr, shareUrl, 66);
+        drawQr(els.miniVcfQr, vcfQrText, 66);
+      }
+
+      function setSide(isBack) {
+        els.cardFrame.classList.toggle("is-back", isBack);
+        els.showFrontBtn.classList.toggle("active", !isBack);
+        els.showBackBtn.classList.toggle("active", isBack);
+      }
+
+      els.showFrontBtn.addEventListener("click", () => setSide(false));
+      els.showBackBtn.addEventListener("click", () => setSide(true));
+
+      els.templateSelect.addEventListener("change", (e) => {
+        const isBack = els.cardFrame.classList.contains("is-back");
+        els.cardFrame.className = `card-frame ${e.target.value}${isBack ? " is-back" : ""}`;
+      });
+
+      els.vcfFile.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          setStatus("VCF file exceeds 2 MB limit.", true);
+          e.target.value = "";
+          return;
+        }
+        try {
+          const text = await file.text();
+          if (!/BEGIN:VCARD/i.test(text)) {
+            setStatus("Invalid VCF file.", true);
+            return;
+          }
+          const parsed = fromVcf(text);
+          renderAll(parsed);
+          setStatus(`Loaded "${parsed.fullName}" from ${file.name}.`);
+        } catch {
+          setStatus("Unable to parse VCF file.", true);
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      els.downloadVcfBtn.addEventListener("click", () => {
+        const blob = new Blob([toVcf(activeCard)], { type: "text/vcard;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const slug = (activeCard.fullName || "contact")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || "contact";
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${slug}.vcf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      els.actCopyShare.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildShareUrl(activeCard));
+          setStatus("Share link copied.");
+        } catch {
+          setStatus("Copy link from the Share vCard QR caption.");
+        }
+      });
+
+      const paramData = new URLSearchParams(window.location.search).get("vcard");
+      if (paramData) {
+        try {
+          const obj = JSON.parse(decodeURIComponent(escape(atob(paramData))));
+          if (obj && typeof obj.fullName === "string") {
+            renderAll({
+              ...DEFAULT_CARD,
+              fullName: obj.fullName.slice(0, 120),
+              title: typeof obj.title === "string" ? obj.title.slice(0, 120) : "",
+              org: typeof obj.org === "string" ? obj.org.slice(0, 120) : "",
+              bio: typeof obj.bio === "string" ? obj.bio.slice(0, 300) : "",
+              phones: Array.isArray(obj.phones) ? obj.phones.slice(0, 4).map(String) : [],
+              emails: Array.isArray(obj.emails) ? obj.emails.slice(0, 4).map(String) : [],
+              website: typeof obj.website === "string" && isSafeUrl(obj.website) ? obj.website : "",
+              address: typeof obj.address === "string" ? obj.address.slice(0, 200) : "",
+              photo: typeof obj.photo === "string" && isSafePhoto(obj.photo) ? obj.photo : ""
+            });
+            setStatus(`Viewing shared card for "${activeCard.fullName}".`);
+          } else {
+            renderAll(DEFAULT_CARD);
+          }
+        } catch {
+          renderAll(DEFAULT_CARD);
+          setStatus("Invalid card parameter; showing default card.", true);
+        }
+      } else {
+        renderAll(DEFAULT_CARD);
+      }
+
+      window.addEventListener("load", () => renderAll(activeCard));
+    })();
+  </script>
+</body>
+</html>
