@@ -1,0 +1,791 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Portfolio</title>
+
+<style>
+:root {
+  --primary: #ff6082;
+  --secondary: #ffe4f6;
+  --accent: #b26cff;
+  --highlight: #705eff;
+  --bg: #fff9fc;
+  --surface: #ffffff;
+  --text: #292331;
+  --muted: #77717e;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Inter, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  transition: background .3s, color .3s;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  width: min(1100px, 90%);
+  margin: auto;
+}
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--secondary);
+  padding: 18px 0;
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  color: var(--highlight);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nav-links a:hover {
+  color: var(--primary);
+}
+
+.hero {
+  padding: 100px 0 85px;
+}
+
+.eyebrow {
+  display: inline-block;
+  background: var(--secondary);
+  color: var(--highlight);
+  padding: 6px 15px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 7vw, 76px);
+  line-height: 1.1;
+  letter-spacing: -3px;
+  max-width: 850px;
+}
+
+.hero h1 span {
+  color: var(--highlight);
+}
+
+.hero p {
+  color: var(--muted);
+  max-width: 750px;
+  margin: 22px 0;
+}
+
+.hero-location {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.button {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  margin-top: 15px;
+}
+
+.section {
+  padding: 65px 0;
+}
+
+.section-title {
+  font-size: 32px;
+  margin-bottom: 28px;
+  letter-spacing: -1px;
+}
+
+.section-label {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.panel {
+  padding: 35px;
+  background: var(--secondary);
+  border-radius: 16px;
+}
+
+.panel p {
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--secondary);
+  border-radius: 14px;
+  padding: 25px;
+  min-width: 0;
+}
+
+.card h3 {
+  margin-bottom: 5px;
+  color: var(--highlight);
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card-date {
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.card-logo {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 5px;
+  margin-bottom: 15px;
+}
+
+.project-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  background: var(--secondary);
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.skill {
+  background: var(--secondary);
+  color: var(--highlight);
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.socials a {
+  color: var(--highlight);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.contact {
+  text-align: center;
+  padding: 55px 25px;
+  background: var(--secondary);
+  border-radius: 16px;
+}
+
+.contact h2 {
+  font-size: 35px;
+}
+
+.contact p {
+  color: var(--muted);
+}
+
+footer {
+  padding: 30px 0;
+  color: var(--muted);
+  font-size: 13px;
+  border-top: 1px solid var(--secondary);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.status {
+  position: fixed;
+  bottom: 15px;
+  right: 15px;
+  background: var(--surface);
+  border: 1px solid var(--secondary);
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  z-index: 20;
+}
+
+@media(max-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    padding: 70px 0;
+  }
+
+  .hero h1 {
+    letter-spacing: -2px;
+  }
+
+  .panel {
+    padding: 25px;
+  }
+
+  .nav-links {
+    gap: 10px;
+    font-size: 11px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="#" class="logo" id="logo">Portfolio.</a>
+    <ul class="nav-links" id="navigation"></ul>
+  </div>
+</nav>
+
+<header class="hero container">
+  <div class="eyebrow">PROFESSIONAL PORTFOLIO</div>
+  <h1 id="heroTitle">Loading portfolio...</h1>
+  <p id="heroSummary"></p>
+  <div class="hero-location" id="heroLocation"></div>
+  <a href="#contact" class="button" id="heroButton">
+    Get In Touch ↗
+  </a>
+</header>
+
+<main class="container">
+
+  <section class="section" id="aboutSection">
+    <div class="section-label">01 / INTRODUCTION</div>
+    <h2 class="section-title">About Me</h2>
+    <div class="panel">
+      <p id="summary"></p>
+    </div>
+  </section>
+
+  <section class="section hidden" id="skillsSection">
+    <div class="section-label">02 / EXPERTISE</div>
+    <h2 class="section-title">Skills & Languages</h2>
+    <h3>Skills</h3>
+    <div class="skills" id="skills"></div>
+
+    <h3 style="margin:25px 0 12px">Languages</h3>
+    <div class="skills" id="languages"></div>
+  </section>
+
+  <section class="section hidden" id="experienceSection">
+    <div class="section-label">03 / CAREER</div>
+    <h2 class="section-title">Work Experience</h2>
+    <div class="grid" id="experience"></div>
+  </section>
+
+  <section class="section hidden" id="educationSection">
+    <div class="section-label">04 / EDUCATION</div>
+    <h2 class="section-title">Education</h2>
+    <div class="grid" id="education"></div>
+  </section>
+
+  <section class="section hidden" id="trainingSection">
+    <div class="section-label">05 / LEARNING</div>
+    <h2 class="section-title">Training & Certifications</h2>
+    <div class="grid" id="training"></div>
+  </section>
+
+  <section class="section hidden" id="projectsSection">
+    <div class="section-label">06 / PORTFOLIO</div>
+    <h2 class="section-title">Projects Involved</h2>
+    <div class="grid" id="projects"></div>
+  </section>
+
+  <section class="section hidden" id="awardsSection">
+    <div class="section-label">07 / RECOGNITION</div>
+    <h2 class="section-title">Awards & Achievements</h2>
+    <div class="grid" id="awards"></div>
+  </section>
+
+  <section class="section hidden" id="referencesSection">
+    <div class="section-label">08 / PROFESSIONAL NETWORK</div>
+    <h2 class="section-title">References</h2>
+    <div class="grid" id="references"></div>
+  </section>
+
+  <section class="section hidden" id="travelSection">
+    <div class="section-label">09 / TRAVEL</div>
+    <h2 class="section-title">Travel & Activities</h2>
+    <div class="grid" id="travel"></div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="contact">
+      <div class="section-label">LET'S CONNECT</div>
+      <h2>Let's Work Together.</h2>
+      <p id="contactInfo">Have an interesting project?</p>
+      <a href="#" class="button" id="emailButton">Send Me an Email ↗</a>
+      <div class="socials" id="socials"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <span id="footerText">© My Portfolio</span>
+  </div>
+</footer>
+
+<div class="status" id="status">Loading...</div>
+
+<script>
+
+// API endpoints
+    let searchParams=location.search.split("=")[1] || Math.floor(Math.random()*420) ||12
+const PORTFOLIO_API = "./resumes/saman";
+const THEME_API = "https://transpose.samanmaharjan.info.np/pallettes/"+searchParams;
+
+// Utility: safe text
+function text(value, fallback = "") {
+  return typeof value === "string" ? value : fallback;
+}
+
+// Utility: create elements safely
+function element(tag, className, content) {
+  const el = document.createElement(tag);
+
+  if (className) el.className = className;
+  if (content !== undefined) el.textContent = content;
+
+  return el;
+}
+
+// Utility: safe external URLs
+function safeUrl(value) {
+  try {
+    const url = new URL(value, window.location.href);
+
+    if (!["http:", "https:", "mailto:"].includes(url.protocol)) {
+      return null;
+    }
+
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+// Show / hide sections automatically
+function setSection(id, visible) {
+  document.getElementById(id)
+    .classList.toggle("hidden", !visible);
+}
+
+// Create cards
+function createCard(item, type) {
+  const card = element("article", "card");
+
+  if (item.logo && type !== "project") {
+    const img = element("img", "card-logo");
+    img.src = safeUrl(item.logo) || "";
+    img.alt = "";
+    img.onerror = () => img.remove();
+    card.appendChild(img);
+  }
+
+  if (type === "project" && item.img) {
+    const img = element("img", "project-image");
+    img.src = safeUrl(item.img) || "";
+    img.alt = text(item.title, "Project image");
+    img.onerror = () => img.remove();
+    card.appendChild(img);
+  }
+
+  card.appendChild(
+    element("h3", "", text(item.title, "Untitled"))
+  );
+
+  const date = text(item.date);
+  const location = text(item.location);
+
+  if (date || location) {
+    card.appendChild(
+      element(
+        "div",
+        "card-date",
+        [date, location].filter(Boolean).join(" · ")
+      )
+    );
+  }
+
+  if (item.name) {
+    card.appendChild(element("p", "", item.name));
+  }
+
+  if (item.marks) {
+    card.appendChild(
+      element("p", "", "Result: " + item.marks)
+    );
+  }
+
+  if (item.description) {
+    card.appendChild(
+      element("p", "", item.description)
+    );
+  }
+
+  if (item.points) {
+    const points = Array.isArray(item.points)
+      ? item.points
+      : [item.points];
+
+    const list = element("ul");
+
+    points.forEach(point => {
+      const li = element("li", "", text(point));
+      list.appendChild(li);
+    });
+
+    card.appendChild(list);
+  }
+
+  return card;
+}
+
+// Generic list renderer
+function renderCards(items, containerId, sectionId, type) {
+  const container = document.getElementById(containerId);
+
+  container.replaceChildren();
+
+  if (!Array.isArray(items) || items.length === 0) {
+    setSection(sectionId, false);
+    return;
+  }
+
+  items.forEach(item => {
+    if (item && typeof item === "object") {
+      container.appendChild(createCard(item, type));
+    }
+  });
+
+  setSection(sectionId, container.children.length > 0);
+}
+
+// Skills and languages
+function renderTags(items, containerId) {
+  const container = document.getElementById(containerId);
+
+  container.replaceChildren();
+
+  if (!Array.isArray(items)) return;
+
+  items.forEach(item => {
+    if (typeof item === "string" && item.trim()) {
+      container.appendChild(
+        element("span", "skill", item)
+      );
+    }
+  });
+}
+
+// Main portfolio renderer
+function renderPortfolio(data) {
+  const personal = data.personal || {};
+
+  // Personal information
+  const name = text(personal.title, "My Portfolio");
+  const position = text(personal.position);
+
+  document.getElementById("logo").textContent = name;
+
+  document.getElementById("heroTitle").replaceChildren();
+
+  const heading = document.getElementById("heroTitle");
+
+  heading.append(
+    document.createTextNode(name + " ")
+  );
+
+  if (position) {
+    const span = element("span", "", position);
+    heading.appendChild(span);
+  }
+
+  document.getElementById("heroLocation").textContent =
+    personal.location
+      ? "⌖ " + personal.location
+      : "";
+
+  // Summary
+  const summary = text(data.summary);
+
+  document.getElementById("heroSummary").textContent = summary;
+  document.getElementById("summary").textContent = summary;
+
+  setSection("aboutSection", !!summary);
+
+  // Skills and languages
+  renderTags(data.skills, "skills");
+  renderTags(data.language, "languages");
+
+  const hasSkills =
+    Array.isArray(data.skills) && data.skills.length > 0;
+
+  const hasLanguages =
+    Array.isArray(data.language) && data.language.length > 0;
+
+  setSection("skillsSection", hasSkills || hasLanguages);
+
+  // Work experience
+  renderCards(
+    data.experience,
+    "experience",
+    "experienceSection",
+    "experience"
+  );
+
+  // Education
+  renderCards(
+    data.education,
+    "education",
+    "educationSection",
+    "education"
+  );
+
+  // Training
+  renderCards(
+    data.training,
+    "training",
+    "trainingSection",
+    "training"
+  );
+
+  // Projects
+  renderCards(
+    data["projects involved"],
+    "projects",
+    "projectsSection",
+    "project"
+  );
+
+  // Awards
+  renderCards(
+    data.awards,
+    "awards",
+    "awardsSection",
+    "award"
+  );
+
+  // References
+  const references = data.referencesAvailable === true
+    ? data.references
+    : [];
+
+  renderCards(
+    references,
+    "references",
+    "referencesSection",
+    "reference"
+  );
+
+  // Travel
+  renderCards(
+    data.travel,
+    "travel",
+    "travelSection",
+    "travel"
+  );
+
+  // Contact
+  const email = text(personal.email);
+
+  document.getElementById("contactInfo").textContent =
+    email
+      ? "Get in touch at " + email
+      : "Have an interesting project? Let's connect.";
+
+  const emailButton = document.getElementById("emailButton");
+
+  if (email) {
+    emailButton.href = "mailto:" + email;
+    emailButton.classList.remove("hidden");
+  } else {
+    emailButton.classList.add("hidden");
+  }
+
+  // Social media
+  const socials = document.getElementById("socials");
+  socials.replaceChildren();
+
+  const links = data.links || {};
+
+  const socialNames = [
+    "facebook",
+    "x",
+    "instagram",
+    "linkedin",
+    "youtube"
+  ];
+
+  socialNames.forEach(key => {
+    const url = safeUrl(links[key]);
+
+    if (!url) return;
+
+    const link = element(
+      "a",
+      "",
+      key === "x" ? "X" : key.charAt(0).toUpperCase() + key.slice(1)
+    );
+
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    socials.appendChild(link);
+  });
+
+  // Footer
+  document.getElementById("footerText").textContent =
+    "© " + new Date().getFullYear() + " " + name +
+    ". All rights reserved.";
+}
+
+// Theme renderer
+async function fetchTheme() {
+  const response = await fetch(THEME_API);
+
+  if (!response.ok) throw new Error("Theme API failed");
+
+  const raw = await response.text();
+  const result = JSON.parse(raw);
+  const colors = result.mydata?.values;
+
+  if (
+    !Array.isArray(colors) ||
+    colors.length !== 4 ||
+    !colors.every(c => /^#[0-9a-fA-F]{6}$/.test(c))
+  ) {
+    throw new Error("Invalid theme response");
+  }
+
+  const root = document.documentElement;
+
+  root.style.setProperty("--primary", colors[0]);
+  root.style.setProperty("--secondary", colors[1]);
+  root.style.setProperty("--accent", colors[2]);
+  root.style.setProperty("--highlight", colors[3]);
+}
+
+// Portfolio API
+async function fetchPortfolio() {
+  const response = await fetch(PORTFOLIO_API);
+
+  if (!response.ok) throw new Error("Portfolio API failed");
+
+  // API returns JSON as a string
+  const raw = await response.text();
+
+  const data = JSON.parse(raw);
+
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("Invalid portfolio response");
+  }
+
+  renderPortfolio(data);
+}
+
+// Initialize application
+async function init() {
+  const status = document.getElementById("status");
+
+  const results = await Promise.allSettled([
+    fetchTheme(),
+    fetchPortfolio()
+  ]);
+
+  const themeSuccess = results[0].status === "fulfilled";
+  const portfolioSuccess = results[1].status === "fulfilled";
+
+  if (portfolioSuccess) {
+    status.textContent = themeSuccess
+      ? "Portfolio & theme loaded ✓"
+      : "Portfolio loaded · Default theme";
+  } else {
+    status.textContent = "Unable to load portfolio";
+
+    console.error(
+      "Portfolio API error:",
+      results[1].reason
+    );
+  }
+}
+
+init();
+
+</script>
+
+</body>
+</html>

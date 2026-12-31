@@ -705,6 +705,78 @@ let myData2={
             },
             "travel":[]
             
+        },
+        "blank":{
+            "personal":{
+                "title":"",
+                "contact":"",
+                "email":"",
+                "location":"Nepal, Kathmandu",
+                "position":""
+            },
+            "awards":[
+
+            ],
+            "skills":["Initiative"],
+            "language":["English","spanish"],
+                "experience":[
+        {
+            "title":"Position name",
+            "date":"2020-2026",
+            "location":"company name",
+            "logo":"logo_url",
+            "description":"",
+            "points":""
+        }
+    ],
+            "training":[
+                {
+                    "title":"training name",
+                    "date":"2022",
+                    "location":"john doe",
+                    "description":""
+                }
+            ],
+            "projects involved":[
+                {
+                    "title":"project name",
+                    "date":"2019",
+                    "location":"./notes",
+                    "img":"image.jpg",
+                    "description":""
+                }
+            ],
+            "education":[
+                {
+                    "title":"",
+                    "name":"",
+                    "date":"2022",
+                    "description":"",
+                    "logo":"./images/logo.png",
+                    "marks":"3.74 GPA",
+                    "location":"Nepal, Kathmandu"
+                }
+            ],
+            "summary":"As a dedicated Quality Engineer with three years of hands-on experience, complemented by an additional year in back-end development, I bring a unique blend of skills to ensure top-notch product quality and performance. My background in quality assurance has equipped me with a keen eye for detail and a deep understanding of testing methodologies, while my experience in back-end development has honed my technical expertise and problem-solving abilities. This combination allows me to bridge the gap between quality and development seamlessly, driving efficiency and excellence in every project I undertake.",
+            "referencesAvailable":false,
+            "references":[
+                {
+                    "name":"",
+                    "company":"",
+                    "title":"",
+                    "email":"",
+                    "phone":""
+                }
+            ],
+            "links":{
+                "facebook":"https://www.facebook.com/",
+                "x":"https://www.twitter.com/",
+                "instagram":"https://www.instagram.com/",
+                "linkedin":"https://www.linkedin.com/in//",
+                "youtube":"https://www.youtube.com",
+                "youtubeWatch":["https://www.youtube.com/watch?v=","","","","","","",""]
+            },
+            "travel":[]
         }
 };
 
