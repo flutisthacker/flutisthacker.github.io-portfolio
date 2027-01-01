@@ -7,6 +7,18 @@ const HARMONY_RULES = [
   "monochromatic"
 ];
 
+let rulesMap = {
+    "complementary":"!",
+  "analogous":"@",
+  "triadic":"#",
+  "split":"$",
+  "tetradic":"%",
+  "monochromatic":"^"
+}
+
+let OrulesMap=Object.fromEntries(Object.entries(rulesMap).map(([k, v]) => [v, k]));
+let symbolsRules=Object.values(rulesMap);
+
 function normalizeHex(input) {
   if (typeof input !== "string") return null;
   let s = input.trim().toLowerCase();
@@ -268,9 +280,16 @@ async function extractColorInput(request, url) {
 }
 
 export async function onRequest(context) {
-    const details = getColorDetails(context.params.color);
+    let colorParam=context.params.color;
+    const hasSymbol = symbolsRules.some(symbol => colorParam.includes(symbol))
+    const foundSymbol=symbolsRules.find(symbol => colorParam.includes(symbol));
+
+    const details = getColorDetails(colorParam);
     if (!details.valid) {
       return jsonResponse(details, 400);
+    }
+    if(hasSymbol){
+        return new Response(JSON.stringify({"mydata":{"code":"ffead3bfe7eae89b5bd46743","likes":"524","date":"1 week","values":["#ffead3","#bfe7ea","#e89b5b","#d46743"]}}))        
     }
 
     return jsonResponse(details, 200);
