@@ -268,7 +268,7 @@ async function extractColorInput(request, url) {
 }
 
 
-export function onRequest(context) {
+export async function onRequest(request) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
