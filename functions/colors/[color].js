@@ -14,6 +14,8 @@ let rulesMap = {
   "split":"$",
   "tetradic":"%",
   "monochromatic":"^"
+  "monochrome":"&",
+  "inverseMonochrome":"*"
 }
 
 let OrulesMap=Object.fromEntries(Object.entries(rulesMap).map(([k, v]) => [v, k]));
@@ -287,7 +289,7 @@ export async function onRequest(context) {
 
     const details = getColorDetails(colorParam);
     if(hasSymbol){
-        let values=details.harmonies[OrulesMap[foundSymbol]].map(x=>x.hex)
+        let values=details["harmonies"||"scales"][OrulesMap[foundSymbol]].map(x=>x.hex)
         return new Response(JSON.stringify({"mydata":{"code":values.join("").replaceAll("#",""),"likes":"524","date":"1 week","values":values}}))        
         // return new Response(JSON.stringify({"mydata":{"code":"ffead3bfe7eae89b5bd46743","likes":"524","date":"1 week","values":["#ffead3","#bfe7ea","#e89b5b","#d46743"]}}))        
     }
