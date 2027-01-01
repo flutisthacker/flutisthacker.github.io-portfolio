@@ -267,7 +267,7 @@ async function extractColorInput(request, url) {
   return null;
 }
 
-export async function onRequest(request) {
+export async function onRequest(context) {
     const details = getColorDetails(context.params.color);
     if (!details.valid) {
       return jsonResponse(details, 400);
