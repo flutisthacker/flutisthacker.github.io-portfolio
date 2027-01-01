@@ -285,11 +285,11 @@ export async function onRequest(context) {
     const foundSymbol=symbolsRules.find(symbol => colorParam.includes(symbol));
 
     const details = getColorDetails(colorParam);
-    if (!details.valid) {
-      return jsonResponse(details, 400);
-    }
     if(hasSymbol){
         return new Response(JSON.stringify({"mydata":{"code":"ffead3bfe7eae89b5bd46743","likes":"524","date":"1 week","values":["#ffead3","#bfe7ea","#e89b5b","#d46743"]}}))        
+    }
+    if (!details.valid) {
+      return jsonResponse(details, 400);
     }
 
     return jsonResponse(details, 200);
