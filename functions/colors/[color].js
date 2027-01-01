@@ -286,7 +286,7 @@ export async function onRequest(context) {
 
     const details = getColorDetails(colorParam);
     if(hasSymbol){
-        let values=details.harmonies[OrulesMap[colorParam.slice(0,1)]].map(x=>x.hex)
+        let values=details.harmonies[OrulesMap[foundSymbol]].map(x=>x.hex)
         return new Response(JSON.stringify({"mydata":{"code":values.join("").replaceAll("#",""),"likes":"524","date":"1 week","values":values}}))        
     }
     if (!details.valid) {
