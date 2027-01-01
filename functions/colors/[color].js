@@ -267,8 +267,15 @@ async function extractColorInput(request, url) {
   return null;
 }
 
-
 export async function onRequest(request) {
+    const details = getColorDetails(context.params.color);
+    if (!details.valid) {
+      return jsonResponse(details, 400);
+    }
+
+    return jsonResponse(details, 200);
+}
+export async function onRequest2(request) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
