@@ -280,9 +280,10 @@ async function extractColorInput(request, url) {
 }
 
 export async function onRequest(context) {
-    let colorParam=context.params.color;
     const hasSymbol = symbolsRules.some(symbol => colorParam.includes(symbol))
     const foundSymbol=symbolsRules.find(symbol => colorParam.includes(symbol));
+    let colorParam=context.params.color;
+    colorParam=hasSymbol?colorParam.slice(1,):colorParam;
 
     const details = getColorDetails(colorParam);
     if(hasSymbol){
